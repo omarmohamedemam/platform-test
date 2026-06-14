@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GMind x LIS Platform Testing Scorecard</title>
+  <style>
+    :root {
+      --bg: #070716;
+      --card: rgba(255,255,255,0.075);
+      --card-strong: rgba(255,255,255,0.12);
+      --text: #f7f7ff;
+      --muted: #b9b9d6;
+      --line: rgba(255,255,255,0.16);
+      --purple: #7b3ff2;
+      --pink: #ff4fb8;
+      --green: #35d28f;
+      --blue: #36a3ff;
+      --yellow: #ffd166;
+      --danger: #ff5d6c;
+      --shadow: 0 18px 50px rgba(0,0,0,0.28);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 12%, rgba(123,63,242,.45), transparent 35%),
+        radial-gradient(circle at 80% 5%, rgba(255,79,184,.35), transparent 32%),
+        radial-gradient(circle at 95% 72%, rgba(53,210,143,.28), transparent 30%),
+        linear-gradient(135deg, #070716 0%, #11112c 45%, #090912 100%);
+      min-height: 100vh;
+    }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 18px 80px; }
+
+    .hero {
+      border: 1px solid var(--line);
+      border-radius: 34px;
+      padding: 28px;
+      background: linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.05));
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+      transform: translateX(-80%);
+      animation: shine 9s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes shine { 0%, 65% { transform: translateX(-85%); } 100% { transform: translateX(85%); } }
+
+    .topline { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+    .logo {
+      width: 52px; height: 52px; border-radius: 16px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      box-shadow: 0 14px 30px rgba(123,63,242,.3);
+      font-weight: 900;
+      letter-spacing: -.04em;
+    }
+    .badge {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.08);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    h1 { font-size: clamp(32px, 5vw, 64px); line-height: 0.94; margin: 0 0 14px; letter-spacing: -0.06em; max-width: 850px; }
+    .hero p { max-width: 760px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.65; }
+
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    button, .button {
+      border: 0;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 800;
+      color: white;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      cursor: pointer;
+      box-shadow: 0 14px 30px rgba(123,63,242,.24);
+      transition: transform .18s ease, opacity .18s ease, background .18s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+    button:hover, .button:hover { transform: translateY(-2px); }
+    button.secondary { background: rgba(255,255,255,.1); border: 1px solid var(--line); box-shadow: none; }
+    button.green { background: linear-gradient(135deg, var(--green), var(--blue)); }
+    button.danger { background: rgba(255,93,108,.14); border: 1px solid rgba(255,93,108,.45); box-shadow: none; }
+
+    .score-sticky {
+      position: sticky;
+      top: 14px;
+      z-index: 20;
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: rgba(7,7,22,.84);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .scorebar { height: 14px; background: rgba(255,255,255,.1); border-radius: 999px; overflow: hidden; }
+    .scorebar span { display: block; height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, var(--danger), var(--yellow), var(--green)); transition: width .25s ease; }
+    .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+    .score-item { background: rgba(255,255,255,.07); border: 1px solid var(--line); border-radius: 18px; padding: 10px; }
+    .score-item small { display:block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+    .score-item b { font-size: 20px; letter-spacing: -.03em; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 18px; }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.035em; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .card p.helper { margin: 0 0 16px; color: var(--muted); line-height: 1.55; }
+    .tag { font-size: 12px; border-radius: 999px; padding: 5px 9px; background: rgba(255,255,255,.08); color: var(--muted); border: 1px solid var(--line); }
+
+    .info-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    label.field span { display: block; font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 12px;
+      outline: none;
+      font: inherit;
+    }
+    textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+    input:focus, textarea:focus, select:focus { border-color: rgba(255,79,184,.85); box-shadow: 0 0 0 4px rgba(255,79,184,.12); }
+
+    .q-list { display: grid; gap: 12px; }
+    .question {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.055);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .q-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+    .q-title { font-weight: 800; line-height: 1.35; }
+    .q-points { color: var(--green); font-size: 12px; white-space: nowrap; }
+    .options { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+    .option input { display:none; }
+    .option span {
+      display: block;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      border-radius: 14px;
+      padding: 10px 9px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      min-height: 45px;
+      transition: all .16s ease;
+    }
+    .option input:checked + span {
+      color: white;
+      border-color: rgba(53,210,143,.9);
+      background: rgba(53,210,143,.16);
+      box-shadow: 0 0 0 4px rgba(53,210,143,.08);
+    }
+
+    .section-score {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .section-score b { color: var(--text); }
+
+    .summary-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .summary-output {
+      white-space: pre-wrap;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.22);
+      border-radius: 18px;
+      padding: 14px;
+      color: var(--text);
+      min-height: 220px;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .legend { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+    .legend div { border: 1px solid var(--line); background: rgba(255,255,255,.06); padding: 12px; border-radius: 16px; color: var(--muted); font-size: 13px; }
+    .legend b { display:block; color: var(--text); margin-bottom: 4px; }
+
+    .footer-note { color: var(--muted); text-align: center; margin-top: 18px; font-size: 12px; }
+
+    @media (max-width: 900px) {
+      .score-sticky { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr 1fr; }
+      .options { grid-template-columns: 1fr 1fr; }
+      .summary-box { grid-template-columns: 1fr; }
+      .legend { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 16px 12px 60px; }
+      .hero { padding: 20px; border-radius: 26px; }
+      .info-grid { grid-template-columns: 1fr; }
+      .options { grid-template-columns: 1fr; }
+      .score-grid { grid-template-columns: 1fr; }
+      .legend { grid-template-columns: 1fr; }
+      .card { padding: 14px; }
+    }
+
+    @media print {
+      body { background: white; color: #111; }
+      .hero, .score-sticky, .card { box-shadow: none; background: white; color: #111; border-color: #ddd; }
+      .hero-actions, .field-actions { display: none !important; }
+      .badge, .tag, .card p.helper, .q-points, .section-score, .footer-note { color: #444; }
+      input, textarea, select, .summary-output { color: #111; background: white; border-color: #ddd; }
+      .option span { color: #111; background: white; border-color: #ddd; }
+      .option input:checked + span { border: 2px solid #111; box-shadow: none; background: #eee; color: #111; }
+      .scorebar span { background: #111; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="topline">
+        <div class="logo">G</div>
+        <span class="badge">GMind x LIS</span>
+        <span class="badge">Platform Testing Meeting</span>
+        <span class="badge">Web + Mobile + Teacher Feedback</span>
+      </div>
+      <h1>LIS Platform Readiness Scorecard</h1>
+      <p>
+        A fast meeting form for the presenter to record LIS testing results, teacher understanding, technical issues, and pilot readiness. Fill the answers during the meeting and the final score will update automatically.
+      </p>
+      <div class="hero-actions field-actions">
+        <a class="button" href="#meetingInfo">Start Meeting Form</a>
+        <button class="secondary" type="button" onclick="window.print()">Print / Save PDF</button>
+        <button class="secondary" type="button" onclick="copySummary()">Copy Summary</button>
+        <button class="green" type="button" onclick="downloadJSON()">Export JSON</button>
+        <button class="danger" type="button" onclick="resetForm()">Reset</button>
+      </div>
+    </section>
+
+    <section class="score-sticky" aria-label="Live score">
+      <div>
+        <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:8px;">
+          <strong>Live Platform Readiness</strong>
+          <span id="readinessLabel" class="tag">Not started</span>
+        </div>
+        <div class="scorebar"><span id="scoreFill"></span></div>
+      </div>
+      <div class="score-grid">
+        <div class="score-item"><small>Total Score</small><b id="totalScore">0/100</b></div>
+        <div class="score-item"><small>Answered</small><b id="answeredCount">0</b></div>
+        <div class="score-item"><small>Decision</small><b id="decisionShort">—</b></div>
+      </div>
+    </section>
+
+    <section id="meetingInfo" class="grid">
+      <div class="card">
+        <h2>Meeting Information <span class="tag">Non-scored</span></h2>
+        <p class="helper">Use this part to document who tested the platform, which device was used, and what version was tested.</p>
+        <div class="info-grid">
+          <label class="field"><span>Date</span><input id="date" type="date" /></label>
+          <label class="field"><span>LIS attendees</span><input id="lisAttendees" placeholder="Names / roles" /></label>
+          <label class="field"><span>GMind attendees</span><input id="gmindAttendees" placeholder="Names / roles" /></label>
+          <label class="field"><span>Main tester</span><select id="mainTester"><option value="">Choose</option><option>Teacher</option><option>Coordinator</option><option>School Management</option><option>Student</option><option>GMind Presenter</option></select></label>
+          <label class="field"><span>Web test device</span><input id="webDevice" placeholder="Laptop / tablet / browser" /></label>
+          <label class="field"><span>Mobile test device</span><input id="mobileDevice" placeholder="Android / iOS / model" /></label>
+          <label class="field"><span>Internet used</span><select id="internet"><option value="">Choose</option><option>School Wi-Fi</option><option>Mobile Data</option><option>Both</option></select></label>
+          <label class="field"><span>Test group size</span><input id="testGroup" placeholder="Example: 3 teachers / 10 students" /></label>
+        </div>
+      </div>
+
+      <div id="sections"></div>
+
+      <div class="card">
+        <h2>Open Feedback & Next Actions <span class="tag">Presenter notes</span></h2>
+        <p class="helper">Add the most important qualitative feedback. These notes appear inside the final summary.</p>
+        <div class="summary-box">
+          <label class="field"><span>Strongest feedback from LIS</span><textarea id="strongestFeedback" placeholder="What did they like most?"></textarea></label>
+          <label class="field"><span>Main concern / blocker</span><textarea id="mainConcern" placeholder="What could block the pilot?"></textarea></label>
+          <label class="field"><span>Required fixes before next test</span><textarea id="requiredFixes" placeholder="Bugs, UX issues, missing data, technical issues..."></textarea></label>
+          <label class="field"><span>Next agreed action</span><textarea id="nextAction" placeholder="Who will do what, and by when?"></textarea></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Final Meeting Summary</h2>
+        <p class="helper">This summary updates automatically. Copy it to WhatsApp, ClickUp, or meeting notes.</p>
+        <div class="summary-output" id="summaryOutput"></div>
+        <div class="hero-actions field-actions">
+          <button type="button" onclick="copySummary()">Copy Summary</button>
+          <button class="secondary" type="button" onclick="window.print()">Print / Save PDF</button>
+          <button class="green" type="button" onclick="downloadJSON()">Export JSON</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Scoring Logic</h2>
+        <div class="legend">
+          <div><b>85–100</b>Ready for LIS pilot.</div>
+          <div><b>70–84</b>Pilot possible with minor fixes.</div>
+          <div><b>50–69</b>Needs fixes before pilot.</div>
+          <div><b>Below 50</b>Not ready for school testing.</div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">GMind Platform Testing Tool — built for fast on-site feedback collection.</p>
+  </main>
+
+<script>
+  const sections = [
+    {
+      id: 'web', title: '1. Web Platform Test', max: 20,
+      helper: 'Test the browser-based version on laptop/tablet. Focus on access, clarity, performance, and stability.',
+      questions: [
+        ['Did the web platform open correctly?', 4, [['Yes, no issue',4], ['Opened with minor issue',3], ['Opened but confusing/slow',1], ['Failed / not tested',0]]],
+        ['Was the web login/access flow clear?', 4, [['Very clear',4], ['Clear after small explanation',3], ['Confusing',1], ['Failed / not tested',0]]],
+        ['Could the tester find the assigned game/content?', 4, [['Yes, easily',4], ['Yes, with help',3], ['Difficult to find',1], ['No / not tested',0]]],
+        ['Did the game/content load correctly on web?', 4, [['Fast and stable',4], ['Loaded with minor delay',3], ['Slow / partial issue',1], ['Failed / not tested',0]]],
+        ['Is the web version suitable for classroom use?', 4, [['Yes, ready',4], ['Yes, with minor fixes',3], ['Maybe, needs changes',1], ['No / not tested',0]]]
+      ]
+    },
+    {
+      id: 'mobile', title: '2. Mobile Platform Test', max: 20,
+      helper: 'Test the mobile version as students/teachers would use it. Focus on responsiveness, QR/code flow, loading, and usability.',
+      questions: [
+        ['Did the mobile version open correctly?', 4, [['Yes, no issue',4], ['Opened with minor issue',3], ['Opened but layout issue',1], ['Failed / not tested',0]]],
+        ['Was the mobile UI readable and easy to use?', 4, [['Very easy',4], ['Acceptable',3], ['Confusing / crowded',1], ['Failed / not tested',0]]],
+        ['Did the QR/code flow work correctly on mobile?', 4, [['Yes, correct destination',4], ['Worked with small issue',3], ['Confusing / wrong step',1], ['Failed / not tested',0]]],
+        ['Did the game/content load correctly on mobile?', 4, [['Fast and stable',4], ['Loaded with delay',3], ['Slow / partial issue',1], ['Failed / not tested',0]]],
+        ['Is the mobile version suitable for student use?', 4, [['Yes, ready',4], ['Yes, with minor fixes',3], ['Maybe, needs changes',1], ['No / not tested',0]]]
+      ]
+    },
+    {
+      id: 'teacher', title: '3. Teacher Understanding Test', max: 25,
+      helper: 'This section checks if LIS teachers understand the platform system, not only the screen design.',
+      questions: [
+        ['Can the teacher explain the full student flow?', 5, [['Yes, without help',5], ['Yes, with small help',4], ['Partially',2], ['No / not tested',0]]],
+        ['Does the teacher understand user roles? Student / teacher / parent / school management.', 5, [['Yes, clearly',5], ['Mostly',4], ['Partially',2], ['No / not tested',0]]],
+        ['Does the teacher understand how games/content are assigned?', 5, [['Yes, clearly',5], ['Mostly',4], ['Partially',2], ['No / not tested',0]]],
+        ['Does the teacher understand what data or activity should be tracked?', 5, [['Yes, clearly',5], ['Mostly',4], ['Partially',2], ['No / not tested',0]]],
+        ['Can the teacher identify where this fits in LIS operations?', 5, [['Yes, clear use case',5], ['Good idea with details needed',4], ['Unclear use case',2], ['No / not tested',0]]]
+      ]
+    },
+    {
+      id: 'education', title: '4. Educational & Experience Value', max: 20,
+      helper: 'Measure if the platform creates clear educational value for students, teachers, parents, and LIS management.',
+      questions: [
+        ['Is the learning value clear to LIS?', 5, [['Very clear',5], ['Clear',4], ['Partially clear',2], ['Not clear',0]]],
+        ['Is the experience attractive for students?', 5, [['Very attractive',5], ['Good',4], ['Average',2], ['Weak / not tested',0]]],
+        ['Is the content suitable for the tested age group?', 5, [['Yes, suitable',5], ['Mostly suitable',4], ['Needs adjustment',2], ['Not suitable / not tested',0]]],
+        ['Can this platform support LIS programs or activities?', 5, [['Yes, strong fit',5], ['Good fit',4], ['Maybe',2], ['No / not tested',0]]]
+      ]
+    },
+    {
+      id: 'pilot', title: '5. Pilot Decision & Data Collection', max: 15,
+      helper: 'Use this part to decide if GMind can move to a larger LIS pilot and what data must be collected next.',
+      questions: [
+        ['Is LIS interested in continuing the pilot?', 5, [['Yes',5], ['Yes, after minor fixes',4], ['Maybe',2], ['No',0]]],
+        ['Can LIS provide a teacher/student test group?', 5, [['Yes, confirmed',5], ['Likely',4], ['Maybe',2], ['No',0]]],
+        ['Is the needed feedback/data clear for the next phase?', 5, [['Yes, clear',5], ['Mostly clear',4], ['Needs alignment',2], ['No',0]]]
+      ]
+    }
+  ];
+
+  const fields = ['date','lisAttendees','gmindAttendees','mainTester','webDevice','mobileDevice','internet','testGroup','strongestFeedback','mainConcern','requiredFixes','nextAction'];
+
+  function renderSections() {
+    const root = document.getElementById('sections');
+    root.innerHTML = sections.map(section => `
+      <div class="card" id="${section.id}">
+        <h2>${section.title} <span class="tag">${section.max} pts</span></h2>
+        <p class="helper">${section.helper}</p>
+        <div class="q-list">
+          ${section.questions.map((q, qi) => `
+            <div class="question">
+              <div class="q-head">
+                <div class="q-title">${q[0]}</div>
+                <div class="q-points">Max ${q[1]}</div>
+              </div>
+              <div class="options">
+                ${q[2].map((opt, oi) => `
+                  <label class="option">
+                    <input type="radio" name="${section.id}_${qi}" value="${opt[1]}" data-label="${opt[0]}" onchange="updateAll()" />
+                    <span>${opt[0]}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="section-score" id="score_${section.id}"></div>
+      </div>
+    `).join('');
+  }
+
+  function getDecision(score) {
+    if (score >= 85) return { label: 'Ready for LIS pilot', short: 'Ready' };
+    if (score >= 70) return { label: 'Pilot possible with minor fixes', short: 'Minor fixes' };
+    if (score >= 50) return { label: 'Needs fixes before pilot', short: 'Needs fixes' };
+    if (score > 0) return { label: 'Not ready for school testing', short: 'Not ready' };
+    return { label: 'Not started', short: '—' };
+  }
+
+  function collectData() {
+    let total = 0;
+    let answered = 0;
+    let totalQuestions = sections.reduce((sum, s) => sum + s.questions.length, 0);
+    const sectionResults = [];
+    const answers = [];
+
+    sections.forEach(section => {
+      let sectionScore = 0;
+      let sectionAnswered = 0;
+      section.questions.forEach((q, qi) => {
+        const checked = document.querySelector(`input[name="${section.id}_${qi}"]:checked`);
+        if (checked) {
+          const value = Number(checked.value);
+          sectionScore += value;
+          total += value;
+          answered++;
+          sectionAnswered++;
+          answers.push({ section: section.title, question: q[0], answer: checked.dataset.label, score: value, max: q[1] });
+        } else {
+          answers.push({ section: section.title, question: q[0], answer: 'Not answered', score: 0, max: q[1] });
+        }
+      });
+      sectionResults.push({ id: section.id, title: section.title, score: sectionScore, max: section.max, answered: sectionAnswered, total: section.questions.length });
+    });
+
+    const info = {};
+    fields.forEach(id => info[id] = document.getElementById(id)?.value || '');
+    const decision = getDecision(total);
+    return { total, answered, totalQuestions, sectionResults, answers, info, decision };
+  }
+
+  function updateAll() {
+    const data = collectData();
+    document.getElementById('totalScore').textContent = `${data.total}/100`;
+    document.getElementById('answeredCount').textContent = `${data.answered}/${data.totalQuestions}`;
+    document.getElementById('readinessLabel').textContent = data.decision.label;
+    document.getElementById('decisionShort').textContent = data.decision.short;
+    document.getElementById('scoreFill').style.width = `${data.total}%`;
+
+    data.sectionResults.forEach(s => {
+      const el = document.getElementById(`score_${s.id}`);
+      if (el) el.innerHTML = `<span>Section score: <b>${s.score}/${s.max}</b></span><span>Answered: <b>${s.answered}/${s.total}</b></span>`;
+    });
+
+    document.getElementById('summaryOutput').textContent = buildSummary(data);
+    saveLocal(data);
+  }
+
+  function buildSummary(data) {
+    const i = data.info;
+    const sectionLines = data.sectionResults.map(s => `- ${s.title}: ${s.score}/${s.max}`).join('\n');
+    return `GMind x LIS Platform Testing Summary\n\nDate: ${i.date || '—'}\nLIS attendees: ${i.lisAttendees || '—'}\nGMind attendees: ${i.gmindAttendees || '—'}\nMain tester: ${i.mainTester || '—'}\nWeb device: ${i.webDevice || '—'}\nMobile device: ${i.mobileDevice || '—'}\nInternet: ${i.internet || '—'}\nTest group: ${i.testGroup || '—'}\n\nFinal Score: ${data.total}/100\nDecision: ${data.decision.label}\nAnswered Questions: ${data.answered}/${data.totalQuestions}\n\nSection Scores:\n${sectionLines}\n\nStrongest feedback:\n${i.strongestFeedback || '—'}\n\nMain concern / blocker:\n${i.mainConcern || '—'}\n\nRequired fixes before next test:\n${i.requiredFixes || '—'}\n\nNext agreed action:\n${i.nextAction || '—'}`;
+  }
+
+  function copySummary() {
+    const text = document.getElementById('summaryOutput').textContent;
+    navigator.clipboard.writeText(text).then(() => alert('Summary copied.'));
+  }
+
+  function downloadJSON() {
+    const data = collectData();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lis-platform-test-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function resetForm() {
+    if (!confirm('Reset all answers and notes?')) return;
+    localStorage.removeItem('lis_platform_scorecard_v1');
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    fields.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    const date = document.getElementById('date');
+    if (date) date.value = '2026-06-15';
+    updateAll();
+  }
+
+  function saveLocal(data) {
+    const rawRadios = {};
+    document.querySelectorAll('input[type="radio"]:checked').forEach(r => rawRadios[r.name] = r.value);
+    const rawFields = {};
+    fields.forEach(id => rawFields[id] = document.getElementById(id)?.value || '');
+    localStorage.setItem('lis_platform_scorecard_v1', JSON.stringify({ rawRadios, rawFields }));
+  }
+
+  function loadLocal() {
+    const saved = localStorage.getItem('lis_platform_scorecard_v1');
+    if (!saved) return false;
+    try {
+      const parsed = JSON.parse(saved);
+      Object.entries(parsed.rawFields || {}).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.value = value; });
+      Object.entries(parsed.rawRadios || {}).forEach(([name, value]) => {
+        const el = document.querySelector(`input[name="${name}"][value="${value}"]`);
+        if (el) el.checked = true;
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  renderSections();
+  const loaded = loadLocal();
+  if (!loaded) document.getElementById('date').value = '2026-06-15';
+  fields.forEach(id => document.getElementById(id)?.addEventListener('input', updateAll));
+  fields.forEach(id => document.getElementById(id)?.addEventListener('change', updateAll));
+  updateAll();
+</script>
+</body>
+</html>
